@@ -24,9 +24,7 @@ const n = buf.length;
 let start = -1;
 function addWord(s, e) {
   const w = buf.toString('latin1', s, e);
-  const c = counts.get(w);
-  if (c === undefined) counts.set(w, 1);
-  else counts.set(w, c + 1);
+  counts.set(w, (counts.get(w) ?? 0) + 1);
 }
 for (let i = 0; i < n; i++) {
   const b = buf[i];
