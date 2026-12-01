@@ -1,4 +1,10 @@
-// Same logic as repo/main.ts, plain JS (no type annotations) — for measuring strip cost.
+// Word Counter — single-pass byte scanner, plain JS (no type annotations).
+// main.ts delegates here so the 2 KB scanner avoids the TypeScript
+// type-stripping cost (strip cost scales with .ts file size); only the
+// 23-byte main.ts shim goes through the stripper. Reads the single file
+// in /input, writes /output/<stem>.out. A word is a maximal run of ASCII
+// letters; case-insensitive, printed lower-case. Sorted by count desc,
+// then word asc (byte order). At most 10 lines.
 import { mkdirSync, readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 
