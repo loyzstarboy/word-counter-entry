@@ -8,6 +8,11 @@ import { join } from 'node:path';
 const I = process.env.MAKEFUN_INPUT_DIR ?? '/input';
 const O = process.env.MAKEFUN_OUTPUT_DIR ?? '/output';
 
+// 256-entry letter lookup: 1 for A-Z and a-z, else 0. Branchless hot-loop test.
+const LETTER = new Uint8Array(256);
+for (let c = 65; c <= 90; c++) LETTER[c] = 1;
+for (let c = 97; c <= 122; c++) LETTER[c] = 1;
+
 const files = readdirSync(I);
 const name = files[0];
 const buf = readFileSync(join(I, name));
@@ -15,24 +20,24 @@ const buf = readFileSync(join(I, name));
 const counts = new Map<string, number>();
 const n = buf.length;
 let start = -1;
+function addWord(s: number, e: number): void {
+  const w = buf.toString('latin1', s, e);
+  const c = counts.get(w);
+  if (c === undefined) counts.set(w, 1);
+  else counts.set(w, c + 1);
+}
 for (let i = 0; i < n; i++) {
   const b = buf[i];
-  if ((b >= 65 && b <= 90) || (b >= 97 && b <= 122)) {
+  if (LETTER[b]) {
     if (b <= 90) buf[i] = b | 32;
     if (start < 0) start = i;
   } else if (start >= 0) {
-    const w = buf.toString('latin1', start, i);
-    const c = counts.get(w);
-    if (c === undefined) counts.set(w, 1);
-    else counts.set(w, c + 1);
+    addWord(start, i);
     start = -1;
   }
 }
 if (start >= 0) {
-  const w = buf.toString('latin1', start, n);
-  const c = counts.get(w);
-  if (c === undefined) counts.set(w, 1);
-  else counts.set(w, c + 1);
+  addWord(start, n);
 }
 
 // Threshold: 10th largest count (numeric-only pass, no string compares).
